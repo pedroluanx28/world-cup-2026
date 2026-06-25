@@ -7,20 +7,29 @@ export function useLiveMatches() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Primary: HTTP polling every 10s — works on any hosting including Vercel serverless
   useEffect(() => {
-    fetchMatches()
-      .then(setMatches)
-      .finally(() => setLoading(false));
+    async function load() {
+      try {
+        const m = await fetchMatches();
+        setMatches(m);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    load();
+    const interval = setInterval(load, 10_000);
+    return () => clearInterval(interval);
   }, []);
 
-  // Backend broadcasts already-normalized events (using displayClock)
+  // Enhancement: Socket.io push — only active when the backend supports WebSockets (e.g. Render/local)
   useSocketEvent<{ events: Match[] }>('live:update', ({ events }) => {
     setMatches((prev) => {
       const map = new Map(prev.map((m) => [m.id, m]));
       for (const live of events) {
-        // Events may come pre-normalized from backend, or as raw ESPN events
         const normalized = live.status?.type?.state !== undefined
-          ? live  // already normalized
+          ? live
           : normalizeMatch(live as unknown as Record<string, unknown>);
         map.set(normalized.id, normalized);
       }
