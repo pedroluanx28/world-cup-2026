@@ -24,8 +24,7 @@ export default function LiveMatchesSection({ liveMatches }: Props) {
 function LiveMatchCard({ match, detail }: { match: Match; detail?: MatchDetail }) {
   const home = match.competitors[0];
   const away = match.competitors[1];
-  const homeGoals = detail?.goals.filter(g => g.teamName === detail.homeTeam.displayName) ?? [];
-  const awayGoals = detail?.goals.filter(g => g.teamName === detail.awayTeam.displayName) ?? [];
+  const allGoals = detail?.goals ?? [];
   const allCards = detail?.cards ?? [];
   const allSubs = detail?.subs ?? [];
 
@@ -60,12 +59,9 @@ function LiveMatchCard({ match, detail }: { match: Match; detail?: MatchDetail }
       </div>
 
       {/* Goals */}
-      {detail && detail.goals.length > 0 && (
+      {allGoals.length > 0 && (
         <div className="w-full max-w-sm mx-auto space-y-0.5">
-          {[
-            ...homeGoals.map(g => ({ ...g, side: 'home' as const })),
-            ...awayGoals.map(g => ({ ...g, side: 'away' as const })),
-          ]
+          {[...allGoals]
             .sort((a, b) => parseInt(a.clock) - parseInt(b.clock))
             .map((g, i) => (
               <div key={i} className="flex items-center justify-center gap-2 text-xs text-gray-300">

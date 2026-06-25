@@ -37,7 +37,7 @@ export async function fetchScoreboard(date: string) {
   const hasLive = (events as Array<{ status?: { type?: { state?: string } } }>).some(
     (e) => e.status?.type?.state === 'in'
   );
-  const ttl = hasLive ? 30_000 : 300_000;
+  const ttl = hasLive ? 5_000 : 300_000;
   setCached(key, data, ttl);
   return data;
 }
@@ -53,7 +53,7 @@ export async function fetchMatchDetail(eventId: string) {
   });
 
   const isCompleted = data.header?.competitions?.[0]?.status?.type?.completed === true;
-  const ttl = isCompleted ? 600_000 : 30_000;
+  const ttl = isCompleted ? 600_000 : 5_000;
   setCached(key, data, ttl);
   return data;
 }

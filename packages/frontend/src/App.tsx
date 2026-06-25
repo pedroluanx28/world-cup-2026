@@ -112,7 +112,7 @@ export default function App() {
         )}
 
         {/* ── Groups Tab ── */}
-        {activeTab === 'groups' && <GroupStandings />}
+        {activeTab === 'groups' && <GroupStandings liveMatches={liveMatches} />}
       </main>
 
       {/* ── Match Modal ── */}
